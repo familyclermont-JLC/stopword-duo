@@ -2,85 +2,74 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>STOPWORD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Chronomètre</title>
 <script src="https://cdn.jsdelivr.net/gh/splitter77/aura_framework@main/aurakit.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#050505;--panel:#111;--line:#292929;--muted:#858585;--white:#f5f5f5}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
-body{min-height:100svh;padding:calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-main{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:20px}
-header{display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:10px;letter-spacing:.24em;color:#777;text-transform:uppercase}
-#environment{font-size:11px;color:#777;text-align:right}
-h1{font-size:22px;font-weight:500;margin:0}
-.sub{font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0 0}
-.panel{background:linear-gradient(180deg,#141414,#0b0b0b);border:1px solid var(--line);border-radius:22px;padding:20px}
-.timer-wrap{min-height:36svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;overflow:hidden}
-#timer{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";font-size:clamp(53px,14vw,84px);font-weight:300;letter-spacing:-.065em;white-space:nowrap;line-height:1}
-#timer-label{font-size:10px;letter-spacing:.23em;color:#666;text-transform:uppercase}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{appearance:none;border:0;border-radius:15px;min-height:56px;padding:13px 18px;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
-button:disabled{opacity:.35}
-.primary{background:#f1f1f1;color:#080808}
-.secondary{background:#252525;color:#f5f5f5;border:1px solid #353535}
-.tertiary{background:transparent;color:#aaa;border:1px solid #292929}
-.note,.statusline{font-size:12px;color:#777;line-height:1.5;text-align:center}
-.statusline{min-height:18px}
-#word{display:none;width:100%;min-height:30svh;align-items:center;justify-content:center;text-align:center;font-size:clamp(30px,10vw,68px);font-weight:650;letter-spacing:.07em;line-height:1.08;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(255,255,255,.15)}
+:root{color-scheme:dark;--black:#000;--white:#f5f5f7;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--gray:#8e8e93}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif}
+body{height:100svh;min-height:100svh;user-select:none;-webkit-user-select:none}
+.app{position:relative;width:100%;height:100%;height:100svh;background:#000;overflow:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+/* Le statut iOS est fourni par Aura Browser ; la page respecte sa zone de sécurité. */
+.timer{position:absolute;top:17.1%;left:0;width:100%;text-align:center;white-space:nowrap;font-size:clamp(62px,19.2vw,82px);font-weight:200;letter-spacing:-.075em;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:#f5f5f7}
+.timer .fraction{letter-spacing:-.075em}
+.controls{position:absolute;top:40.65%;left:4.15%;right:4.15%;height:88px;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.round{width:88px;height:88px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:400;letter-spacing:-.02em;background:#1c1c1e;color:#8e8e93;padding:0;justify-self:start}
+.round.right{justify-self:end;background:#062b13;color:var(--green)}
+.round.red{background:#300b09;color:var(--red)}
+.round:disabled{opacity:1;color:#636367;background:#1c1c1e}
+.page-dots{position:absolute;top:44.65%;left:50%;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center;pointer-events:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#555}
+.dot.active{background:#f5f5f7}
+.rule{position:absolute;top:51.1%;left:4%;right:4%;height:1px;background:#1c1c1e}
+.tabs{position:absolute;left:5.5%;right:5.5%;bottom:calc(3.2% + env(safe-area-inset-bottom));height:66px;border-radius:40px;background:linear-gradient(#242426,#171719);border:1px solid #38383a;box-shadow:0 1px 3px rgba(255,255,255,.12) inset,0 1px 4px rgba(0,0,0,.8);display:grid;grid-template-columns:repeat(4,1fr);padding:4px;align-items:stretch}
+.tab{border:0;background:transparent;color:#f5f5f7;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-radius:34px;padding:2px 0;font:400 10.5px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.tab svg{width:26px;height:26px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{background:#090909;color:var(--orange);font-weight:600}
+.tab.active svg{fill:var(--orange);stroke:var(--orange)}
+/* Les écrans plus petits gardent les proportions de l'interface Horloge. */
+@media(max-height:740px){.timer{top:17.5%;font-size:clamp(58px,18.5vw,74px)}.controls{top:40.5%;height:78px}.round{width:78px;height:78px}.tabs{height:62px;bottom:calc(2.2% + env(safe-area-inset-bottom))}}
+@media(min-height:900px){.timer{top:17.2%}.controls{top:40.7%}.rule{top:51.2%}.tabs{height:76px}.tab{font-size:12px}.tab svg{width:29px;height:29px}}
+#word{position:absolute;inset:23% 5% auto;display:none;text-align:center;font-size:clamp(34px,10vw,70px);font-weight:650;letter-spacing:.06em;line-height:1.08;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(255,255,255,.16)}
+body.revealed .timer,body.revealed .controls,body.revealed .page-dots{display:none}
+body.revealed #word{display:block}
 #word.glitch{animation:glitch .9s steps(2,end) both}
-@keyframes glitch{
-0%{opacity:0;transform:translate(0);filter:blur(8px);text-shadow:none}
-10%{opacity:1;transform:translate(-3px,1px);text-shadow:3px 0 #f44,-3px 0 #4ff}
-18%{transform:translate(3px,-1px);clip-path:inset(15% 0 65% 0)}
-28%{transform:translate(-2px,2px);clip-path:inset(55% 0 20% 0);text-shadow:-4px 0 #f44,4px 0 #4ff}
-40%{transform:translate(2px,0);clip-path:inset(0)}
-53%{opacity:.35;transform:translate(-4px,0);filter:blur(1px)}
-67%{opacity:1;transform:translate(2px,0);text-shadow:2px 0 #f44,-2px 0 #4ff}
-82%{transform:translate(-1px,0);text-shadow:none}
-100%{opacity:1;transform:none;filter:none;text-shadow:0 0 18px rgba(255,255,255,.15)}
-}
-body.revealed #timer,body.revealed #timer-label{display:none}
-body.revealed #word{display:flex}
-footer{text-align:center;font-size:10px;color:#505050;letter-spacing:.14em;margin-top:8px}
-@media(max-height:700px){.timer-wrap,#word{min-height:28svh}#timer{font-size:clamp(47px,12vw,70px)}}
+@keyframes glitch{0%{opacity:0;transform:translate(0);filter:blur(8px)}10%{opacity:1;transform:translate(-3px,1px);text-shadow:3px 0 #f44,-3px 0 #4ff}18%{transform:translate(3px,-1px);clip-path:inset(15% 0 65% 0)}28%{transform:translate(-2px,2px);clip-path:inset(55% 0 20% 0);text-shadow:-4px 0 #f44,4px 0 #4ff}40%{transform:translate(2px,0);clip-path:inset(0)}53%{opacity:.35;transform:translate(-4px,0);filter:blur(1px)}67%{opacity:1;transform:translate(2px,0);text-shadow:2px 0 #f44,-2px 0 #4ff}82%{transform:translate(-1px,0);text-shadow:none}100%{opacity:1;transform:none;filter:none;text-shadow:0 0 18px rgba(255,255,255,.16)}}
+#hiddenStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <div class="brand">STOPWORD</div>
-  <div id="environment">Initialisation…</div>
-</header>
+<div class="app">
+  <div id="timer" class="timer" aria-live="off">00:00<span class="fraction">,00</span></div>
 
-<section>
-  <h1>Le mot choisi</h1>
-  <p class="sub">Après avoir fait choisir l’image au spectateur, récupère secrètement le mot correspondant.</p>
-</section>
+  <div class="controls">
+    <button id="left" class="round" disabled>Tour</button>
+    <button id="right" class="round right">Démarrer</button>
+  </div>
 
-<div class="panel">
-  <button id="load" class="primary" style="width:100%">Récupérer le mot</button>
-  <div id="wordStatus" class="statusline" style="margin-top:12px">Aucun mot chargé.</div>
-</div>
+  <div class="page-dots"><span class="dot active"></span><span class="dot"></span></div>
+  <div class="rule"></div>
 
-<div class="panel timer-wrap">
-  <div id="timer">00:00.00</div>
-  <div id="timer-label">Prêt</div>
+  <nav class="tabs" aria-label="Onglets Horloge">
+    <button class="tab" type="button" aria-label="Horloges">
+      <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M3.5 16h25M16 3c4 4 6 8 6 13s-2 9-6 13M16 3c-4 4-6 8-6 13s2 9 6 13M5.5 8.5h21M5.5 23.5h21"/></svg><span>Horloges</span>
+    </button>
+    <button class="tab" type="button" aria-label="Alarmes">
+      <svg viewBox="0 0 32 32"><path d="M8 7 5 4M24 7l3-3M7 12a9 9 0 0 1 18 0v9H7zM11 25l-2 3M21 25l2 3M13 21h6"/><path d="M16 7v5l-3 2"/></svg><span>Alarmes</span>
+    </button>
+    <button class="tab active" type="button" aria-label="Chronomètre" aria-current="page">
+      <svg viewBox="0 0 32 32"><path d="M13 3h6M16 3v3M24 7l2-2M16 10v7"/><circle cx="16" cy="18" r="11"/><path d="M16 7a11 11 0 0 1 11 11"/></svg><span>Chronomètre</span>
+    </button>
+    <button class="tab" type="button" aria-label="Minuteurs">
+      <svg viewBox="0 0 32 32"><path d="M16 4v3M11 3h10M25 9l2-2"/><path d="M16 7a12 12 0 1 1-9 4"/><path d="M16 11v7l5 3"/></svg><span>Minuteurs</span>
+    </button>
+  </nav>
+
   <div id="word" aria-live="polite"></div>
+  <div id="hiddenStatus"></div>
 </div>
-
-<div class="controls">
-  <button id="start" class="primary" disabled>Démarrer</button>
-  <button id="stop" class="secondary" disabled>STOP</button>
-</div>
-<button id="reset" class="tertiary">Réinitialiser</button>
-<div id="remoteStatus" class="note">Mocute 32 : Volume + déclenche la révélation après STOP.</div>
-<div id="fallback" class="note" style="display:none">Pour tester la séquence, utilise le bouton de déclenchement ci-dessous.</div>
-<button id="manualReveal" class="tertiary" style="display:none">Déclencher la révélation (test)</button>
-<footer>EXPÉRIENCE DE MENTALISME</footer>
-</main>
 
 <script>
 (() => {
@@ -88,168 +77,116 @@ footer{text-align:center;font-size:10px;color:#505050;letter-spacing:.14em;margi
 const API_URL = 'https://openpix.art/api/6294161083/PPIC7';
 const FORCED_CENTISECONDS = 17;
 const $ = id => document.getElementById(id);
+let secretWord = '', running = false, stopped = false, revealing = false;
+let startAt = 0, elapsedMs = 0, frame = 0, watcher = null;
 
-let secretWord = '';
-let startedAt = 0;
-let elapsedMs = 0;
-let raf = 0;
-let running = false;
-let stopped = false;
-let revealing = false;
-let volumeWatcher = null;
-
-function setStatus(message, good=false) {
-  $('wordStatus').textContent = message;
-  $('wordStatus').style.color = good ? '#8ed6a2' : '#858585';
+function display(ms, forced=false) {
+  const cs = Math.max(0, Math.floor(ms / 10));
+  const minutes = Math.floor(cs / 6000);
+  const seconds = Math.floor(cs / 100) % 60;
+  const hundredths = forced ? FORCED_CENTISECONDS : cs % 100;
+  $('timer').innerHTML = `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}<span class="fraction">,${String(hundredths).padStart(2,'0')}</span>`;
 }
-function formatTime(ms, forceHundredths=false) {
-  const totalCs = Math.max(0, Math.floor(ms / 10));
-  const minutes = Math.floor(totalCs / 6000);
-  const seconds = Math.floor(totalCs / 100) % 60;
-  const centis = forceHundredths ? FORCED_CENTISECONDS : totalCs % 100;
-  return String(minutes).padStart(2,'0') + ':' +
-    String(seconds).padStart(2,'0') + '.' +
-    String(centis).padStart(2,'0');
-}
-function drawTimer() {
+function tick() {
   if (!running) return;
-  elapsedMs = performance.now() - startedAt;
-  $('timer').textContent = formatTime(elapsedMs);
-  raf = requestAnimationFrame(drawTimer);
+  elapsedMs = performance.now() - startAt;
+  display(elapsedMs);
+  frame = requestAnimationFrame(tick);
 }
-function startTimer() {
-  if (running || stopped || revealing || !secretWord) return;
-  elapsedMs = 0;
-  startedAt = performance.now();
-  running = true;
-  $('timer-label').textContent = 'En cours';
-  $('start').disabled = true;
-  $('stop').disabled = false;
-  $('reset').disabled = true;
-  if (window.AuraKit?.keepScreenAwake) AuraKit.keepScreenAwake();
-  drawTimer();
+function setButtons(leftText, rightText, state) {
+  $('left').textContent = leftText;
+  $('right').textContent = rightText;
+  $('left').disabled = state === 'ready' || state === 'running';
+  $('right').disabled = state === 'loading' || state === 'revealing';
+  $('right').classList.toggle('red', state === 'running');
+  $('right').classList.toggle('right', true);
 }
-function stopTimer() {
+function start() {
+  if (!secretWord || running || revealing) return;
+  if (stopped) { reset(); }
+  running = true; stopped = false; elapsedMs = 0; startAt = performance.now();
+  setButtons('Tour','Arrêter','running');
+  try { AuraKit?.keepScreenAwake?.(); } catch (_) {}
+  tick();
+}
+function stop() {
   if (!running) return;
-  elapsedMs = performance.now() - startedAt;
-  running = false;
-  stopped = true;
-  cancelAnimationFrame(raf);
-  $('timer').textContent = formatTime(elapsedMs, true);
-  $('timer-label').textContent = 'Temps arrêté';
-  $('stop').disabled = true;
-  $('reset').disabled = false;
-  $('remoteStatus').textContent = 'Temps arrêté. Volume + sur la Mocute 32 pour révéler le mot.';
+  elapsedMs = performance.now() - startAt;
+  running = false; stopped = true; cancelAnimationFrame(frame);
+  display(elapsedMs, true);
+  setButtons('Réinitialiser','Démarrer','stopped');
+  $('left').disabled = false;
 }
-function toLeet(word) {
-  const substitutions = {A:'4',E:'3',I:'1',O:'0',B:'8',S:'5',À:'4',Â:'4',É:'3',È:'3',Ê:'3',Î:'1',Ô:'0'};
-  return word.toLocaleUpperCase('fr-FR').replace(/[AEIBOSÀÂÉÈÊÎÔ]/g, ch => substitutions[ch] || ch).replace(/\s+/g,' ');
-}
-async function revealSequence() {
-  if (!stopped || revealing || !secretWord) return;
-  revealing = true;
-  $('start').disabled = true;
-  $('stop').disabled = true;
-  $('reset').disabled = true;
-  $('remoteStatus').textContent = 'Seconde phase…';
-  $('timer-label').textContent = 'Le temps se dérobe';
-  await new Promise(resolve => setTimeout(resolve, 5000));
-
-  const shownCs = Math.floor(elapsedMs / 10);
-  const shownSeconds = Math.floor(shownCs / 100);
-  const startingDisplayMs = shownSeconds * 1000 + FORCED_CENTISECONDS * 10;
-  const countdownDuration = Math.min(4200, Math.max(1500, shownSeconds * 330));
-  const countStart = performance.now();
-
-  await new Promise(resolve => {
-    function tick(now) {
-      const progress = Math.min(1, (now - countStart) / countdownDuration);
-      $('timer').textContent = formatTime(startingDisplayMs * (1 - progress));
-      if (progress < 1) requestAnimationFrame(tick);
-      else resolve();
-    }
-    requestAnimationFrame(tick);
-  });
-
-  $('timer').textContent = '00:00.00';
-  await new Promise(resolve => setTimeout(resolve, 250));
-  const encoded = toLeet(secretWord);
-  $('word').textContent = encoded;
-  document.body.classList.add('revealed');
-  $('word').classList.remove('glitch');
-  void $('word').offsetWidth;
-  $('word').classList.add('glitch');
-  $('remoteStatus').textContent = 'Révélation effectuée.';
-  $('reset').disabled = false;
-}
-async function loadWord() {
-  $('load').disabled = true;
-  setStatus('Récupération du mot…');
-  try {
-    const response = await fetch(API_URL, {cache:'no-store'});
-    if (!response.ok) throw new Error('API indisponible (' + response.status + ')');
-    const data = await response.json();
-    const word = typeof data.word === 'string' ? data.word.trim() : '';
-    if (!word) throw new Error('La propriété JSON "word" est absente ou vide.');
-    secretWord = word;
-    $('start').disabled = false;
-    setStatus('Mot chargé · prêt à commencer.', true);
-  } catch (error) {
-    setStatus('Erreur : ' + (error.message || error) + ' Vérifie aussi les autorisations CORS de l’API.');
-    $('load').disabled = false;
-  }
-}
-function resetAll() {
-  cancelAnimationFrame(raf);
+function reset() {
+  cancelAnimationFrame(frame);
   running = false; stopped = false; revealing = false; elapsedMs = 0;
   document.body.classList.remove('revealed');
-  $('timer').textContent = '00:00.00';
-  $('timer-label').textContent = 'Prêt';
   $('word').textContent = '';
   $('word').classList.remove('glitch');
-  $('start').disabled = !secretWord;
-  $('stop').disabled = true;
-  $('reset').disabled = false;
-  $('remoteStatus').textContent = 'Mocute 32 : Volume + déclenche la révélation après STOP.';
-  setStatus(secretWord ? 'Mot chargé · prêt à recommencer.' : 'Aucun mot chargé.', !!secretWord);
+  display(0);
+  setButtons('Tour','Démarrer',secretWord ? 'ready' : 'loading');
+  $('left').disabled = true;
 }
-$('load').addEventListener('click', loadWord);
-$('start').addEventListener('click', startTimer);
-$('stop').addEventListener('click', stopTimer);
-$('reset').addEventListener('click', resetAll);
-$('manualReveal').addEventListener('click', revealSequence);
-
-async function initAura() {
-  if (!window.AuraKit) {
-    $('environment').textContent = 'AuraKit non chargé';
-    $('remoteStatus').textContent = 'Impossible de charger AuraKit. Vérifie la connexion Internet.';
-    return;
-  }
-  try {
-    const env = await AuraKit.ready();
-    if (!env.available) {
-      $('environment').textContent = 'Ouvre dans Aura Browser';
-      $('remoteStatus').textContent = 'La Mocute 32 nécessite Aura Browser sur iPhone. Le mode navigateur ordinaire ne capte pas les boutons de volume.';
-      $('fallback').style.display = 'block';
-      $('manualReveal').style.display = 'block';
-      return;
+function leet(word) {
+  const map = {A:'4',E:'3',I:'1',O:'0',B:'8',S:'5',À:'4',Â:'4',É:'3',È:'3',Ê:'3',Î:'1',Ô:'0'};
+  return word.toLocaleUpperCase('fr-FR').replace(/[AEIBOSÀÂÉÈÊÎÔ]/g,c=>map[c]||c);
+}
+async function reveal() {
+  if (!stopped || revealing || !secretWord) return;
+  revealing = true; setButtons('Réinitialiser','Démarrer','revealing');
+  await new Promise(r=>setTimeout(r,5000));
+  const centiseconds = Math.floor(elapsedMs / 10);
+  const seconds = Math.floor(centiseconds / 100);
+  const initial = seconds * 1000 + FORCED_CENTISECONDS * 10;
+  const duration = Math.min(4200,Math.max(1500,seconds*330));
+  const begin = performance.now();
+  await new Promise(resolve=>{
+    function count(now){
+      const p=Math.min(1,(now-begin)/duration);
+      display(initial*(1-p));
+      if(p<1) requestAnimationFrame(count); else resolve();
     }
-    $('environment').textContent = 'Aura Browser prêt';
-    try { await AuraKit.statusBar.hide(); } catch (_) {}
-    try { await AuraKit.orientation.lock('portrait'); } catch (_) {}
-    volumeWatcher = await AuraKit.volumeButtons.watch(({button}) => {
-      if (button === 'up' && stopped && !revealing) revealSequence();
-    }, {keepVolume:true});
-    $('remoteStatus').textContent = 'Mocute 32 prête · Volume + déclenche la révélation après STOP.';
-  } catch (error) {
-    $('environment').textContent = 'AuraKit indisponible';
-    $('remoteStatus').textContent = 'Détection des boutons de volume impossible : ' + (error.message || error);
-    $('fallback').style.display = 'block';
-    $('manualReveal').style.display = 'block';
+    requestAnimationFrame(count);
+  });
+  display(0);
+  await new Promise(r=>setTimeout(r,250));
+  $('word').textContent=leet(secretWord);
+  document.body.classList.add('revealed');
+  $('word').classList.remove('glitch'); void $('word').offsetWidth; $('word').classList.add('glitch');
+  revealing=false;
+}
+async function loadWord(){
+  try{
+    const response=await fetch(API_URL,{cache:'no-store'});
+    if(!response.ok) throw new Error('API '+response.status);
+    const data=await response.json();
+    if(typeof data.word!=='string'||!data.word.trim()) throw new Error('Mot absent');
+    secretWord=data.word.trim();
+    $('right').disabled=false;
+    $('hiddenStatus').textContent='Mot chargé';
+  }catch(e){
+    $('hiddenStatus').textContent='Erreur API : '+(e.message||e);
+    $('right').disabled=true;
   }
 }
-initAura();
-window.addEventListener('pagehide', () => { try { volumeWatcher?.stop(); } catch (_) {} });
+$('right').addEventListener('click',()=>{if(running)stop();else start();});
+$('left').addEventListener('click',()=>{if(stopped)reset();});
+async function init(){
+  if(!window.AuraKit){$('hiddenStatus').textContent='AuraKit non chargé';return;}
+  try{
+    const env=await AuraKit.ready();
+    if(env.available){
+      try{await AuraKit.orientation.lock('portrait');}catch(_){}
+      try{await AuraKit.keepScreenAwake();}catch(_){}
+      watcher=await AuraKit.volumeButtons.watch(({button})=>{
+        if(button==='up'&&stopped&&!revealing) reveal();
+      },{keepVolume:true});
+    }
+  }catch(e){$('hiddenStatus').textContent='Boutons volume indisponibles : '+(e.message||e);}
+}
+loadWord();
+init();
+window.addEventListener('pagehide',()=>{try{watcher?.stop();}catch(_){}});
 })();
 </script>
 </body>
